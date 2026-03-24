@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5E35B1">
+<title>Équipe SG — Tableau de bord</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f7f7f9;--bg3:#ededf0;
+  --text:#18181b;--text2:#71717a;--text3:#a1a1aa;
+  --border:#e4e4e7;--border2:#d4d4d8;
+  --pu:#5E35B1;--pu-l:#EDE7F6;--pu-d:#4527A0;
+  --re:#E24B4A;--re-l:#FFEBEE;--re-d:#A32D2D;
+  --gr:#3B6D11;--gr-l:#EAF3DE;--gr-d:#27500A;
+  --am:#BA7517;--am-l:#FAEEDA;--am-d:#633806;
+  --te:#00796B;--te-l:#E0F2F1;--te-d:#004D40;
+  --bl:#1565C0;--bl-l:#E3F2FD;--bl-d:#0D47A1;
+  --gy:#888780;--gy-l:#F1EFE8;--gy-d:#444441;
+  --r:12px;--r-sm:8px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#18181b;--bg2:#27272a;--bg3:#3f3f46;
+  --text:#fafafa;--text2:#a1a1aa;--text3:#52525b;
+  --border:#3f3f46;--border2:#52525b;
+  --pu-l:#2d1f6b;--re-l:#3d1515;--gr-l:#1a2e0a;--am-l:#2e1f05;--te-l:#0d2d24;--bl-l:#0d2744;--gy-l:#27272a;
+}}
+html,body{min-height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text)}
+body{display:flex;flex-direction:column;max-width:540px;margin:0 auto}
+
+/* Header */
+.hdr{background:var(--pu);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-left .title{font-size:17px;font-weight:700}
+.hdr-left .sub{font-size:11px;opacity:.7;margin-top:1px}
+.hdr-right{text-align:right}
+.hdr-week{font-size:11px;opacity:.7}
+.hdr-score{font-size:24px;font-weight:700;line-height:1}
+
+/* Identify bar */
+.id-bar{background:var(--pu-l);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.id-bar select{flex:1;font-size:13px;padding:7px 10px;border-radius:var(--r-sm);border:1px solid var(--border2);background:var(--bg);color:var(--text)}
+.id-bar .id-lbl{font-size:12px;color:var(--pu-d);font-weight:600;white-space:nowrap}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border);flex-shrink:0}
+.kpi{background:var(--bg);padding:9px 4px;text-align:center}
+.kpi-l{font-size:9px;color:var(--text2);margin-bottom:2px;line-height:1.2}
+.kpi-v{font-size:18px;font-weight:700}
+.kpi-v.cr{color:var(--re)}.kpi-v.gr{color:var(--gr)}.kpi-v.am{color:var(--am)}.kpi-v.bl{color:var(--bl)}
+
+/* FAB */
+.fab-wrap{padding:10px 14px 6px;flex-shrink:0}
+.fab{width:100%;padding:13px;border-radius:var(--r);border:none;background:var(--pu);color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.fab:active{background:var(--pu-d);transform:scale(.98)}
+
+/* Save msg */
+.save-msg{height:18px;text-align:center;font-size:11px;color:var(--gr);flex-shrink:0}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:70px;padding:10px 4px;border:none;border-bottom:2.5px solid transparent;background:transparent;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;white-space:nowrap}
+.tab.active{color:var(--pu);border-bottom-color:var(--pu)}
+.tab:active{background:var(--bg2)}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:12px 12px 90px;-webkit-overflow-scrolling:touch}
+
+/* Task card */
+.t-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.t-card-top{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 8px}
+.t-status-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid transparent}
+.dot-todo{background:var(--gy-l);border-color:var(--gy)}
+.dot-doing{background:var(--am-l);border-color:var(--am)}
+.dot-done{background:var(--gr-l);border-color:var(--gr)}
+.t-body{flex:1;min-width:0}
+.t-title{font-size:14px;font-weight:600;line-height:1.4;word-break:break-word;color:var(--text)}
+.t-title.striked{text-decoration:line-through;color:var(--text3)}
+.t-desc{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4}
+.t-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.t-assigned{font-size:11px;color:var(--text2);margin-top:5px;display:flex;align-items:center;gap:4px}
+.avatar-sm{width:18px;height:18px;border-radius:50%;background:var(--pu-l);color:var(--pu-d);font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-card-foot{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap;align-items:center}
+.t-card-foot select{font-size:11px;padding:4px 8px;border-radius:20px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);cursor:pointer;flex:1;min-width:90px}
+.t-del{background:none;border:none;font-size:18px;color:var(--text3);cursor:pointer;padding:2px 4px;line-height:1}
+.t-del:active{color:var(--re)}
+.t-card.done-fade{opacity:.55}
+.t-due-bar{height:3px;background:var(--border);position:relative}
+.t-due-fill{height:100%;border-radius:0 2px 2px 0;transition:width .3s}
+
+/* Score bars chart */
+.chart-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.chart-title{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)}
+.chart-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.chart-name{font-size:12px;color:var(--text);min-width:80px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-bar-wrap{flex:1;height:14px;background:var(--bg2);border-radius:7px;overflow:hidden}
+.chart-bar{height:100%;border-radius:7px;transition:width .4s ease}
+.chart-pct{font-size:11px;color:var(--text2);min-width:34px;text-align:right}
+
+/* Weekly progress */
+.week-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.week-title{font-size:13px;font-weight:600;margin-bottom:10px}
+.week-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.week-day{font-size:11px;color:var(--text2);min-width:22px}
+.week-bars{flex:1;display:flex;gap:3px;align-items:flex-end;height:40px}
+.week-b{flex:1;border-radius:3px 3px 0 0;min-height:4px;transition:height .3s}
+
+/* Status colors */
+.s-todo{background:var(--gy-l);color:var(--gy-d)}
+.s-doing{background:var(--am-l);color:var(--am-d)}
+.s-done{background:var(--gr-l);color:var(--gr-d)}
+/* Priority colors */
+.p-critical{background:var(--re-l);color:var(--re-d)}
+.p-high{background:var(--am-l);color:var(--am-d)}
+.p-medium{background:var(--bl-l);color:var(--bl-d)}
+.p-low{background:var(--gy-l);color:var(--gy-d)}
+/* Quadrant colors */
+.q-Q1{background:var(--re-l);color:var(--re-d)}
+.q-Q2{background:var(--pu-l);color:var(--pu-d)}
+.q-Q3{background:var(--am-l);color:var(--am-d)}
+.q-Q4{background:var(--gy-l);color:var(--gy-d)}
+/* Domain */
+.t-domain{background:var(--bg2);color:var(--text2);border:1px solid var(--border)}
+
+/* Empty */
+.empty{text-align:center;padding:36px 20px;color:var(--text3);font-size:14px;font-style:italic}
+
+/* Filter */
+.filter-row{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.fpill{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer;white-space:nowrap;font-weight:500;flex-shrink:0}
+.fpill.active{background:var(--pu);color:#fff;border-color:var(--pu)}
+.fpill:active{transform:scale(.97)}
+
+/* Section label */
+.slbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:4px}
+
+/* Overlay/sheet */
+.overlay{display:none;background:rgba(0,0,0,.5);position:fixed;inset:0;z-index:200;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:540px;padding-bottom:env(safe-area-inset-bottom,20px);max-height:94vh;overflow-y:auto}
+.sh-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.sh-title{font-size:16px;font-weight:700;padding:14px 18px 0;margin-bottom:12px}
+.sh-body{padding:0 16px}
+.flbl{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;margin-top:12px}
+.flbl:first-child{margin-top:0}
+.finp{width:100%;font-size:15px;padding:11px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg2);color:var(--text);outline:none}
+.finp:focus{border-color:var(--pu)}
+.fsel{width:100%;font-size:14px;padding:11px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg2);color:var(--text);outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.fsel:focus{border-color:var(--pu)}
+.quads{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.qbtn{padding:11px 6px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.4}
+.qbtn span{font-weight:400;font-size:9px;display:block;margin-top:2px}
+.qbtn:active{transform:scale(.97)}
+.qbtn.sel-Q1{background:var(--re-l);color:var(--re-d);border-color:var(--re)}
+.qbtn.sel-Q2{background:var(--pu-l);color:var(--pu-d);border-color:var(--pu)}
+.qbtn.sel-Q3{background:var(--am-l);color:var(--am-d);border-color:var(--am)}
+.qbtn.sel-Q4{background:var(--gy-l);color:var(--gy-d);border-color:var(--gy)}
+.prio-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.pbtn{padding:10px 4px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3}
+.pbtn span{font-weight:400;font-size:9px;display:block;margin-top:1px}
+.pbtn:active{transform:scale(.97)}
+.pbtn.sel-critical{background:var(--re-l);color:var(--re-d);border-color:var(--re)}
+.pbtn.sel-high{background:var(--am-l);color:var(--am-d);border-color:var(--am)}
+.pbtn.sel-medium{background:var(--bl-l);color:var(--bl-d);border-color:var(--bl)}
+.pbtn.sel-low{background:var(--gy-l);color:var(--gy-d);border-color:var(--gy)}
+.sh-foot{display:flex;gap:10px;padding:14px 16px}
+.btn-cancel{padding:13px 18px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:transparent;font-size:14px;color:var(--text2);cursor:pointer;font-weight:500}
+.btn-save{flex:1;padding:13px;border-radius:var(--r-sm);border:none;background:var(--pu);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn-save:active{background:var(--pu-d);transform:scale(.98)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="title">Tableau de bord équipe</div>
+    <div class="sub" id="hdr-sub">ONG Éducation — Chargement…</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-week" id="hdr-week"></div>
+    <div class="hdr-score" id="hdr-score">—</div>
+  </div>
+</div>
+
+<div class="id-bar">
+  <span class="id-lbl">Tu es :</span>
+  <select id="current-user" onchange="saveUser()">
+    <option value="">— Choisir ton nom —</option>
+    <option>Ahouannou Koffi</option>
+    <option>Bossou Afi</option>
+    <option>Codjo Romain</option>
+    <option>Dossou Clarisse</option>
+    <option>Ekpe Toussaint</option>
+    <option>Fiogbe Nadège</option>
+    <option>Gnansounou Hervé</option>
+    <option>Houessou Pélagie</option>
+    <option>Igbozo Fernand</option>
+    <option>Johnson Rachelle</option>
+    <option value="SG">SG (toi)</option>
+  </select>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-l">Total tâches</div><div class="kpi-v" id="k-tot">0</div></div>
+  <div class="kpi"><div class="kpi-l">En cours</div><div class="kpi-v am" id="k-doing">0</div></div>
+  <div class="kpi"><div class="kpi-l">Terminées</div><div class="kpi-v gr" id="k-done">0</div></div>
+  <div class="kpi"><div class="kpi-l">En retard</div><div class="kpi-v cr" id="k-late">0</div></div>
+</div>
+
+<div class="save-msg" id="save-msg"></div>
+
+<div class="fab-wrap">
+  <button class="fab" onclick="openModal()">+ Assigner une tâche</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-tasks"  onclick="switchTab('tasks')">Tâches</button>
+  <button class="tab"        id="tab-mine"   onclick="switchTab('mine')">Mes tâches</button>
+  <button class="tab"        id="tab-chart"  onclick="switchTab('chart')">Graphiques</button>
+  <button class="tab"        id="tab-matrix" onclick="switchTab('matrix')">Matrice</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="maybeClose(event)">
+<div class="sheet" id="sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-title">Assigner une tâche</div>
+  <div class="sh-body">
+    <div class="flbl">Titre de la tâche *</div>
+    <input class="finp" id="f-title" type="text" placeholder="Ex : Préparer le rapport mensuel" autocomplete="off">
+    <div class="flbl">Description (optionnel)</div>
+    <input class="finp" id="f-desc" type="text" placeholder="Détails supplémentaires…">
+    <div class="flbl">Assignée à</div>
+    <select class="fsel" id="f-assign">
+      <option value="">— Tout le monde —</option>
+      <option>Ahouannou Koffi</option><option>Bossou Afi</option>
+      <option>Codjo Romain</option><option>Dossou Clarisse</option>
+      <option>Ekpe Toussaint</option><option>Fiogbe Nadège</option>
+      <option>Gnansounou Hervé</option><option>Houessou Pélagie</option>
+      <option>Igbozo Fernand</option><option>Johnson Rachelle</option>
+      <option value="SG">SG</option>
+    </select>
+    <div class="flbl">Domaine</div>
+    <select class="fsel" id="f-domain">
+      <option value="">— choisir —</option>
+      <option>Gouvernance</option><option>Administration</option><option>Finances</option>
+      <option>Communication</option><option>RH</option><option>Partenariats</option>
+      <option>Projets</option><option>Juridique</option><option>Stratégie</option>
+    </select>
+    <div class="flbl">Date limite</div>
+    <input class="finp" id="f-due" type="date">
+    <div class="flbl">Priorité / Urgence</div>
+    <div class="prio-grid">
+      <button class="pbtn" id="pb-critical" onclick="selP('critical')">🔴 Critique<span>Très urgent</span></button>
+      <button class="pbtn sel-high" id="pb-high" onclick="selP('high')">🟠 Haute<span>Urgent</span></button>
+      <button class="pbtn" id="pb-medium" onclick="selP('medium')">🔵 Normale<span>Standard</span></button>
+      <button class="pbtn" id="pb-low" onclick="selP('low')">⚪ Faible<span>Peut attendre</span></button>
+    </div>
+    <div class="flbl">Quadrant Eisenhower</div>
+    <div class="quads">
+      <button class="qbtn sel-Q2" id="qb-Q1" onclick="selQ('Q1')">Q1 — Faire maintenant<span>Urgent + Important</span></button>
+      <button class="qbtn" id="qb-Q2" onclick="selQ('Q2')">Q2 — Planifier<span>Important, pas urgent</span></button>
+      <button class="qbtn" id="qb-Q3" onclick="selQ('Q3')">Q3 — Déléguer<span>Urgent, pas important</span></button>
+      <button class="qbtn" id="qb-Q4" onclick="selQ('Q4')">Q4 — Éliminer<span>Ni urgent ni important</span></button>
+    </div>
+  </div>
+  <div class="sh-foot">
+    <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+    <button class="btn-save"   onclick="addTask()">Créer la tâche</button>
+  </div>
+</div>
+</div>
+
+<script>
+const STORE = 'sg_team_v4';
+let tasks = [], nextId = 1, curTab = 'tasks', selQuad = 'Q2', selPrio = 'high';
+let filterStatus = 'all', filterAssign = 'all';
+
+const PRIO_META = {
+  critical:{label:'Critique',cls:'p-critical',order:0},
+  high:{label:'Haute',cls:'p-high',order:1},
+  medium:{label:'Normale',cls:'p-medium',order:2},
+  low:{label:'Faible',cls:'p-low',order:3},
+};
+const STATUS_META = {
+  todo:{label:'Programmée',cls:'s-todo',dot:'dot-todo'},
+  doing:{label:'En cours',cls:'s-doing',dot:'dot-doing'},
+  done:{label:'Terminée',cls:'s-done',dot:'dot-done'},
+};
+const QMETA = {
+  Q1:{label:'Q1 — Faire maintenant',hint:'Urgent + Important',col:'var(--re)'},
+  Q2:{label:'Q2 — Planifier',hint:'Important, pas urgent',col:'var(--pu)'},
+  Q3:{label:'Q3 — Déléguer',hint:'Urgent, pas important',col:'var(--am)'},
+  Q4:{label:'Q4 — Éliminer',hint:'Ni urgent ni important',col:'var(--gy)'},
+};
+
+function load(){
+  try{
+    const r=localStorage.getItem(STORE);
+    if(r){const d=JSON.parse(r);tasks=d.tasks||[];nextId=d.nextId||1;return;}
+  }catch(e){}
+  const d0=fmt(new Date()),d1=fmt(new Date(Date.now()+2*86400000)),d2=fmt(new Date(Date.now()+5*86400000)),d3=fmt(new Date(Date.now()+7*86400000));
+  tasks=[
+    {id:nextId++,title:"Préparer la convocation du CA",desc:"Ordre du jour + PV précédent",assigned:"SG",domain:"Gouvernance",due:d1,status:"doing",quad:"Q1",prio:"critical",created:d0},
+    {id:nextId++,title:"Rédiger le rapport d'activités",desc:"Données auprès de chaque dept",assigned:"SG",domain:"Administration",due:d2,status:"todo",quad:"Q1",prio:"high",created:d0},
+    {id:nextId++,title:"Contacter 3 mécènes potentiels",desc:"Liste préparée, appels à faire",assigned:"Codjo Romain",domain:"Finances",due:d3,status:"todo",quad:"Q2",prio:"medium",created:d0},
+    {id:nextId++,title:"Mettre à jour le registre membres",desc:"",assigned:"Ahouannou Koffi",domain:"Gouvernance",due:d3,status:"todo",quad:"Q2",prio:"medium",created:d0},
+    {id:nextId++,title:"Diffuser la newsletter mensuelle",desc:"Contenu validé par la SG",assigned:"Dossou Clarisse",domain:"Communication",due:d1,status:"doing",quad:"Q3",prio:"high",created:d0},
+    {id:nextId++,title:"Classer les justificatifs mars",desc:"",assigned:"Ekpe Toussaint",domain:"Finances",due:d2,status:"done",quad:"Q2",prio:"low",created:d0},
+    {id:nextId++,title:"Planifier la formation Canva",desc:"Dates + participants à définir",assigned:"Fiogbe Nadège",domain:"Projets",due:d3,status:"todo",quad:"Q2",prio:"medium",created:d0},
+  ];
+  save(false);
+}
+
+function fmt(d){return d.toISOString().split('T')[0];}
+function save(msg=true){
+  try{localStorage.setItem(STORE,JSON.stringify({tasks,nextId}));}catch(e){}
+  if(msg){
+    const el=document.getElementById('save-msg');
+    el.textContent='✓ Mis à jour pour toute l\'équipe';
+    setTimeout(()=>el.textContent='',2500);
+  }
+}
+function saveUser(){localStorage.setItem('sg_user',document.getElementById('current-user').value);}
+function loadUser(){
+  const u=localStorage.getItem('sg_user')||'';
+  document.getElementById('current-user').value=u;
+}
+
+function openModal(){document.getElementById('overlay').classList.add('open');setTimeout(()=>document.getElementById('f-title').focus(),300);}
+function closeModal(){document.getElementById('overlay').classList.remove('open');resetForm();}
+function maybeClose(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function resetForm(){
+  ['f-title','f-desc','f-due'].forEach(id=>document.getElementById(id).value='');
+  ['f-assign','f-domain'].forEach(id=>document.getElementById(id).value='');
+  selQ('Q2');selP('high');
+}
+function selQ(q){
+  selQuad=q;
+  ['Q1','Q2','Q3','Q4'].forEach(x=>document.getElementById('qb-'+x).className='qbtn'+(x===q?' sel-'+x:''));
+}
+function selP(p){
+  selPrio=p;
+  ['critical','high','medium','low'].forEach(x=>document.getElementById('pb-'+x).className='pbtn'+(x===p?' sel-'+x:''));
+}
+
+function addTask(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){document.getElementById('f-title').focus();return;}
+  tasks.push({
+    id:nextId++,title,
+    desc:document.getElementById('f-desc').value.trim(),
+    assigned:document.getElementById('f-assign').value,
+    domain:document.getElementById('f-domain').value,
+    due:document.getElementById('f-due').value,
+    status:'todo',quad:selQuad,prio:selPrio,
+    created:fmt(new Date())
+  });
+  save();closeModal();render();
+}
+
+function setStatus(id,val){const t=tasks.find(t=>t.id===id);if(t){t.status=val;save();render();}}
+function del(id){if(!confirm('Supprimer ?'))return;tasks=tasks.filter(t=>t.id!==id);save();render();}
+
+function isOverdue(due,status){return due&&status!=='done'&&new Date(due)<new Date(fmt(new Date()));}
+function daysLeft(due){
+  if(!due)return null;
+  const diff=Math.round((new Date(due)-new Date(fmt(new Date())))/(86400000));
+  if(diff<0)return `${Math.abs(diff)}j retard`;
+  if(diff===0)return "Aujourd'hui";
+  if(diff===1)return "Demain";
+  return `${diff}j restants`;
+}
+function fmtDate(due){
+  if(!due)return null;
+  return new Date(due).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+}
+function initials(name){
+  if(!name)return '?';
+  const p=name.split(' ');
+  return p.length>=2?p[0][0]+p[p.length-1][0]:name.slice(0,2).toUpperCase();
+}
+function barColor(pct){
+  if(pct>=80)return 'var(--gr)';
+  if(pct>=50)return 'var(--am)';
+  return 'var(--re)';
+}
+
+function taskCard(t){
+  const sm=STATUS_META[t.status]||STATUS_META.todo;
+  const pm=PRIO_META[t.prio]||PRIO_META.medium;
+  const qm=QMETA[t.quad]||QMETA.Q2;
+  const od=isOverdue(t.due,t.status);
+  const dl=daysLeft(t.due);
+  const domTag=t.domain?`<span class="tag t-domain">${t.domain}</span>`:'';
+  const prioTag=`<span class="tag ${pm.cls}">${pm.label}</span>`;
+  const qTag=`<span class="tag q-${t.quad}">${t.quad}</span>`;
+  const dueTag=t.due?`<span class="tag ${od?'p-critical':'s-todo'}">${od?'⚠ ':''}${dl}</span>`:'';
+  const assignStr=t.assigned||'Toute l\'équipe';
+  const pct=t.status==='done'?100:t.status==='doing'?50:0;
+  return `<div class="t-card${t.status==='done'?' done-fade':''}">
+    <div class="t-due-bar"><div class="t-due-fill" style="width:${pct}%;background:${pct===100?'var(--gr)':pct===50?'var(--am)':'var(--gy)'}"></div></div>
+    <div class="t-card-top">
+      <div class="t-status-dot ${sm.dot}"></div>
+      <div class="t-body">
+        <div class="t-title${t.status==='done'?' striked':''}">${t.title}</div>
+        ${t.desc?`<div class="t-desc">${t.desc}</div>`:''}
+        <div class="t-tags">${prioTag}${qTag}${domTag}${dueTag}</div>
+        <div class="t-assigned"><div class="avatar-sm">${initials(assignStr)}</div> ${assignStr}</div>
+      </div>
+      <button class="t-del" onclick="del(${t.id})">×</button>
+    </div>
+    <div class="t-card-foot">
+      <select onchange="setStatus(${t.id},this.value)" style="background:${t.status==='todo'?'var(--gy-l)':t.status==='doing'?'var(--am-l)':'var(--gr-l)'}">
+        <option value="todo"  ${t.status==='todo'?'selected':''}>📋 Programmée</option>
+        <option value="doing" ${t.status==='doing'?'selected':''}>🔄 En cours</option>
+        <option value="done"  ${t.status==='done'?'selected':''}>✅ Terminée</option>
+      </select>
+      ${t.due?`<span style="font-size:11px;color:${od?'var(--re)':'var(--text2)'}">📅 ${fmtDate(t.due)}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function switchTab(tab){
+  curTab=tab;filterStatus='all';filterAssign='all';
+  ['tasks','mine','chart','matrix'].forEach(t=>{
+    document.getElementById('tab-'+t).className='tab'+(t===tab?' active':'');
+  });
+  render();
+}
+
+function setFilter(type,val){
+  if(type==='status')filterStatus=val;
+  if(type==='assign')filterAssign=val;
+  render();
+}
+
+function sorted(arr){
+  return [...arr].sort((a,b)=>{
+    const po=PRIO_META[a.prio]?.order??2,po2=PRIO_META[b.prio]?.order??2;
+    if(po!==po2)return po-po2;
+    if(!a.due&&b.due)return 1;if(a.due&&!b.due)return -1;
+    if(a.due&&b.due)return a.due.localeCompare(b.due);
+    return 0;
+  });
+}
+
+function render(){
+  const me=document.getElementById('current-user').value;
+  const tot=tasks.length,done=tasks.filter(t=>t.status==='done').length;
+  const doing=tasks.filter(t=>t.status==='doing').length;
+  const late=tasks.filter(t=>isOverdue(t.due,t.status)).length;
+  document.getElementById('k-tot').textContent=tot;
+  document.getElementById('k-done').textContent=done;
+  document.getElementById('k-doing').textContent=doing;
+  document.getElementById('k-late').textContent=late;
+  document.getElementById('hdr-score').textContent=tot?Math.round(done/tot*100)+'%':'—';
+  const now=new Date();
+  document.getElementById('hdr-sub').textContent='Semaine du '+now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('hdr-week').textContent='Progression';
+
+  const c=document.getElementById('content');
+
+  if(curTab==='tasks'||curTab==='mine'){
+    let list=curTab==='mine'&&me?tasks.filter(t=>t.assigned===me):tasks;
+    if(filterStatus!=='all')list=list.filter(t=>t.status===filterStatus);
+    list=sorted(list);
+
+    const pills=`<div class="filter-row">
+      <button class="fpill${filterStatus==='all'?' active':''}" onclick="setFilter('status','all')">Toutes</button>
+      <button class="fpill${filterStatus==='todo'?' active':''}" onclick="setFilter('status','todo')">📋 Programmées</button>
+      <button class="fpill${filterStatus==='doing'?' active':''}" onclick="setFilter('status','doing')">🔄 En cours</button>
+      <button class="fpill${filterStatus==='done'?' active':''}" onclick="setFilter('status','done')">✅ Terminées</button>
+    </div>`;
+
+    c.innerHTML=pills+(list.length?list.map(taskCard).join(''):`<div class="empty">${curTab==='mine'&&!me?'Choisis ton nom en haut pour voir tes tâches.':'Aucune tâche dans cette catégorie.'}</div>`);
+  }
+
+  if(curTab==='chart'){
+    const members=[...new Set(tasks.map(t=>t.assigned).filter(Boolean))];
+    const memberRows=members.map(m=>{
+      const mt=tasks.filter(t=>t.assigned===m);
+      const md=mt.filter(t=>t.status==='done').length;
+      const pct=mt.length?Math.round(md/mt.length*100):0;
+      const bc=barColor(pct);
+      return `<div class="chart-row">
+        <div style="display:flex;align-items:center;gap:6px;min-width:110px;max-width:110px">
+          <div class="avatar-sm" style="width:22px;height:22px;font-size:9px">${initials(m)}</div>
+          <span class="chart-name" style="min-width:0">${m.split(' ')[0]}</span>
+        </div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar" style="width:${pct}%;background:${bc}"></div>
+        </div>
+        <div class="chart-pct" style="color:${bc}">${pct}%</div>
+      </div>`;
+    }).join('');
+
+    const statRows=['todo','doing','done'].map(s=>{
+      const sm=STATUS_META[s];
+      const cnt=tasks.filter(t=>t.status===s).length;
+      const pct=tot?Math.round(cnt/tot*100):0;
+      return `<div class="chart-row">
+        <div class="chart-name">${sm.label}</div>
+        <div class="chart-bar-wrap"><div class="chart-bar" style="width:${pct}%;background:${s==='done'?'var(--gr)':s==='doing'?'var(--am)':'var(--gy)'}"></div></div>
+        <div class="chart-pct">${cnt}</div>
+      </div>`;
+    }).join('');
+
+    const prioRows=['critical','high','medium','low'].map(p=>{
+      const pm=PRIO_META[p];
+      const cnt=tasks.filter(t=>t.prio===p).length;
+      const pct=tot?Math.round(cnt/tot*100):0;
+      const bc=p==='critical'?'var(--re)':p==='high'?'var(--am)':p==='medium'?'var(--bl)':'var(--gy)';
+      return `<div class="chart-row">
+        <div class="chart-name">${pm.label}</div>
+        <div class="chart-bar-wrap"><div class="chart-bar" style="width:${pct}%;background:${bc}"></div></div>
+        <div class="chart-pct">${cnt}</div>
+      </div>`;
+    }).join('');
+
+    c.innerHTML=`
+      <div class="chart-wrap">
+        <div class="chart-title">Progression par membre</div>
+        ${memberRows||'<div class="empty" style="padding:12px">Aucune donnée</div>'}
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Répartition par statut</div>
+        ${statRows}
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Répartition par priorité</div>
+        ${prioRows}
+      </div>`;
+  }
+
+  if(curTab==='matrix'){
+    const active=tasks.filter(t=>t.status!=='done');
+    c.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${
+      ['Q1','Q2','Q3','Q4'].map(q=>{
+        const qm=QMETA[q];
+        const qt=active.filter(t=>t.quad===q);
+        const inner=qt.map(t=>{
+          const pm=PRIO_META[t.prio]||PRIO_META.medium;
+          const assignee=t.assigned||'Équipe';
+          return `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px">
+            <div class="avatar-sm" style="margin-top:2px;width:16px;height:16px;font-size:7px;flex-shrink:0">${initials(assignee)}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;color:var(--text);line-height:1.4;word-break:break-word">${t.title}</div>
+              <span class="tag ${pm.cls}" style="margin-top:3px;display:inline-block">${pm.label}</span>
+            </div>
+          </div>`;
+        }).join('')||'<div style="font-size:11px;color:var(--text3);font-style:italic;padding:6px 0">Vide</div>';
+        return `<div style="border-radius:var(--r);border:1px solid var(--border);background:var(--bg);padding:10px;border-left:3.5px solid ${qm.col}">
+          <div style="font-size:11px;font-weight:700;color:${qm.col};margin-bottom:2px">${qm.label}</div>
+          <div style="font-size:9px;color:var(--text3);margin-bottom:8px;font-style:italic">${qm.hint}</div>
+          ${inner}
+          <div style="font-size:10px;color:var(--text3);margin-top:6px">${qt.length} tâche${qt.length!==1?'s':''} active${qt.length!==1?'s':''}</div>
+        </div>`;
+      }).join('')
+    }</div>`;
+  }
+}
+
+load();loadUser();render();
+
+let lastTap=0;
+document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
+</script>
+</body>
+</html>
